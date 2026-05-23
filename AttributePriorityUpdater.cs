@@ -49,6 +49,10 @@ namespace AttributeBasedPriority
                 int prevPriority = choreConsumer.GetPersonalPriority(group);
                 if (prevPriority == ChoreConsumer.PRIORITY_DISABLED)
                     continue;
+                var priorityManager = (IPersonalPriorityManager)Immigration.Instance;
+                var defaultPriority = priorityManager.GetPersonalPriority(group);
+                if (defaultPriority == ChoreConsumer.PRIORITY_DISABLED)
+                    continue;
 
                 int newPriority = CalculatePriorityForGroup(group, minion, traits, modifiers);
                 
@@ -125,8 +129,8 @@ namespace AttributeBasedPriority
             >= 5 => ChoreConsumer.PRIORITY_HIGH,
             >= -2 => ChoreConsumer.PRIORITY_FLAT,
             <= -5 => ChoreConsumer.PRIORITY_DISABLED,
-            <= -4 => ChoreConsumer.PRIORITY_LOW,
-            <= -3 => ChoreConsumer.PRIORITY_VERYLOW,
+            <= -4 => ChoreConsumer.PRIORITY_VERYLOW,
+            <= -3 => ChoreConsumer.PRIORITY_LOW,
             _ => ChoreConsumer.PRIORITY_FLAT
         };
     }
