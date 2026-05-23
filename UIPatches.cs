@@ -33,11 +33,10 @@ namespace AttributeBasedPriority
                         Mod.LogWarning("AutoUpdate Checkbox (KButton) clicked!");
                         Mod.Settings.AutoUpdate = !Mod.Settings.AutoUpdate;
                         kButton.fgImage.gameObject.SetActive(Mod.Settings.AutoUpdate);
-                        PeterHan.PLib.Options.POptions.WriteSettings(Mod.Settings);
 
                         if (Mod.Settings.AutoUpdate)
                         {
-                            foreach (var minion in Components.MinionIdentities.Items)
+                            foreach (var minion in Components.LiveMinionIdentities.Items)
                             {
                                 var updater = minion.GetComponent<AttributePriorityUpdater>();
                                 if (updater != null)
@@ -65,7 +64,7 @@ namespace AttributeBasedPriority
                     forceUpdateBtn.onClick += () =>
                     {
                         // Loop through all duplicants and force update
-                        foreach (var minion in Components.MinionIdentities.Items)
+                        foreach (var minion in Components.LiveMinionIdentities.Items)
                         {
                             var updater = minion.GetComponent<AttributePriorityUpdater>();
                             if (updater != null)
