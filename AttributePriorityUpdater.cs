@@ -4,6 +4,16 @@ using System.Linq;
 
 namespace AttributeBasedPriority
 {
+    public enum ChoreEfficiency
+    {
+        Disabled = 0,
+        Lowest = 1,
+        Low = 2,
+        Normal = 3,
+        High = 4,
+        VeryHigh = 5
+    }
+
     public class AttributePriorityUpdater : KMonoBehaviour, ISim4000ms
     {
         private ChoreConsumer choreConsumer;
@@ -119,8 +129,24 @@ namespace AttributeBasedPriority
                     statValue = CalculatePermanentStat(attrInstance);
                 }
 
-                // 5. Map the stat to the priority level
-                int newPriority = DeterminePriority(statValue);
+                // 5. Map the stat to the efficiency level
+                ChoreEfficiency efficiency = DetermineEfficiency(statValue);
+                int newPriority = 3;
+
+                if (efficiency == ChoreEfficiency.Normal)
+                {
+                    // For Normal efficiency, read the "New Duplicants" default value
+                    newPriority = 3; // safe fallback
+                    if (Immigration.Instance != null)
+                    {
+                        var priorityManager = (IPersonalPriorityManager)Immigration.Instance;
+                        newPriority = priorityManager.GetPersonalPriority(group);
+                    }
+                }
+                else
+                {
+                    newPriority = (int)efficiency;
+                }
 
                 choreConsumer.SetPersonalPriority(group, newPriority);
             }
@@ -152,14 +178,15 @@ namespace AttributeBasedPriority
             return total;
         }
 
-        private int DeterminePriority(float statValue)
+        private ChoreEfficiency DetermineEfficiency(float statValue)
         {
-            if (statValue >= 10) return 5; // Very High
-            if (statValue >= 5)  return 4; // High
-            if (statValue >= 0)  return 3; // Standard (Normal)
-            if (statValue < 0 && statValue > -3) return 2; // Low
-            if (statValue <= -3 && statValue > -5) return 1; // Very Low
-            return 0; // Disallowed
+            if (statValue >= 10) return ChoreEfficiency.VeryHigh;
+            if (statValue >= 5)  return ChoreEfficiency.High;
+            if (statValue >= -2) return ChoreEfficiency.Normal;
+            if (statValue <= -5) return ChoreEfficiency.Disabled;
+            if (statValue <= -4) return ChoreEfficiency.Lowest;
+            if (statValue <= -3) return ChoreEfficiency.Low;
+            return ChoreEfficiency.Normal; // Fallback
         }
     }
 }

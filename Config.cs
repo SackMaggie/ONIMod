@@ -11,6 +11,10 @@ namespace AttributeBasedPriority
         [JsonProperty]
         public bool AutoUpdate { get; set; } = false;
 
+        [Option("Logging", "If enabled, log of the mod will be printed.")]
+        [JsonProperty]
+        public bool PrintLog { get; set; } = false;
+
         [Option("Include Temporary Buffs", "If checked, temporary buffs (food, sickness) will affect chore priorities. If unchecked, only permanent skills and traits will be counted.", "General")]
         [JsonProperty]
         public bool IncludeTemporaryBuffs { get; set; } = false;
