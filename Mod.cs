@@ -76,7 +76,7 @@ namespace AttributeBasedPriority
             return compStr;
         }
 
-        public static void PrintToRoot(UnityEngine.Transform transform)
+        public static void PrintToRoot(UnityEngine.Transform transform, bool printHierarchy = true)
         {
             if (transform == null) return;
             Mod.Log("-----------------------------------------------------------");
@@ -88,7 +88,8 @@ namespace AttributeBasedPriority
                 path = transform.name + "/" + path;
             }
             Mod.Log(path);
-            PrintHierarchy(original, "");
+            if (printHierarchy)
+                PrintHierarchy(original, "");
             Mod.Log("-----------------------------------------------------------");
         }
 

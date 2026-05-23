@@ -88,13 +88,111 @@ namespace AttributeBasedPriority
                         var kButton = distributeBtnGo.GetComponent<KButton>();
                         kButton.ClearOnClick();
                         kButton.onClick += ScheduleDistributor.DistributeAll;
-                        
+
                         distributeBtnGo.FindAndSetText("Distribute Dups");
                         kButton.FindAndSetTooltip(static () => "Automatically distribute duplicants across schedules based on priority stats.");
                     }
                 }
             }
         }
+
+        [HarmonyPatch(typeof(ConsumablesTableScreen), "on_load_consumable_info")]
+        public static class ConsumablesTableScreen_on_load_consumable_info_Patch
+        {
+            public static System.Collections.Generic.IEnumerable<CodeInstruction> Transpiler(System.Collections.Generic.IEnumerable<CodeInstruction> instructions)
+            {
+                var codes = new System.Collections.Generic.List<CodeInstruction>(instructions);
+                var targetMethod = AccessTools.Method(typeof(ConsumablesTableScreen), "refresh_scrollers");
+
+                if (targetMethod == null)
+                {
+                    Mod.LogError("Could not find ConsumablesTableScreen.refresh_scrollers method");
+                    return codes;
+                }
+
+                bool found = false;
+                for (int i = 0; i < codes.Count; i++)
+                {
+                    if (codes[i].Calls(targetMethod))
+                    {
+                        // Replace the call with Pop.
+                        // Because refresh_scrollers is an instance method, 'this' was pushed to the stack.
+                        // If we just Nop the call, 'this' is left dangling on the stack causing Invalid IL!
+                        codes[i].opcode = System.Reflection.Emit.OpCodes.Pop;
+                        codes[i].operand = null;
+                        found = true;
+                    }
+                }
+
+                if (!found) Mod.LogError("Could not patch ConsumablesTableScreen.on_load_consumable_info");
+                return codes;
+            }
+        }
+
+        [HarmonyPatch(typeof(TableScreen), "RefreshRows")]
+        public static class TableScreen_RefreshRows_Patch
+        {
+            public static void Postfix(TableScreen __instance)
+            {
+                if (__instance is ConsumablesTableScreen consumablesScreen)
+                {
+                    Traverse.Create(consumablesScreen).Method("refresh_scrollers").GetValue();
+                }
+                KScrollRect[] kScrollRects = __instance.GetComponentsInChildren<KScrollRect>();
+                foreach (var item in kScrollRects)
+                {
+                    item.enabled = item.horizontal || item.vertical;
+                    Mod.Log($"KScrollRect {item.enabled}");
+                    Mod.PrintToRoot(item.transform, false);
+                }
+                Mod.PrintToRoot(__instance.transform);
+            }
+        }
+
+        [HarmonyPatch(typeof(TableScreen), "OnShow")]
+        public static class TableScreen_OnShow_Patch
+        {
+            public static void Postfix(TableScreen __instance, bool show)
+            {
+                if (!show)
+                {
+                    // Clean up all rows to free memory and stop Layout recalculations
+                    foreach (var row in __instance.rows)
+                    {
+                        if (row != null) row.Clear();
+                    }
+                    __instance.rows.Clear();
+                    __instance.all_sortable_rows.Clear();
+
+                    var tr = Traverse.Create(__instance);
+
+                    var headerRowObj = tr.Field<GameObject>("header_row").Value;
+                    if (headerRowObj != null)
+                    {
+                        headerRowObj.GetComponent<TableRow>()?.Clear();
+                        tr.Field("header_row").SetValue(null);
+                    }
+
+                    var defaultRowObj = tr.Field<GameObject>("default_row").Value;
+                    if (defaultRowObj != null)
+                    {
+                        defaultRowObj.GetComponent<TableRow>()?.Clear();
+                        tr.Field("default_row").SetValue(null);
+                    }
+
+                    foreach (var divider in __instance.worldDividers.Values)
+                    {
+                        if (divider != null) Object.Destroy(divider);
+                    }
+                    __instance.worldDividers.Clear();
+
+                    // Force the screen to rebuild next time it opens
+                    Traverse.Create(__instance).Field<bool>("rows_dirty").Value = true;
+                }
+            }
+        }
+
+
     }
 
     public static class UIExtensions
