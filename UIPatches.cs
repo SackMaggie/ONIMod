@@ -34,6 +34,19 @@ namespace AttributeBasedPriority
                         Mod.Settings.AutoUpdate = !Mod.Settings.AutoUpdate;
                         kButton.fgImage.gameObject.SetActive(Mod.Settings.AutoUpdate);
                         PeterHan.PLib.Options.POptions.WriteSettings(Mod.Settings);
+
+                        if (Mod.Settings.AutoUpdate)
+                        {
+                            foreach (var minion in Components.MinionIdentities.Items)
+                            {
+                                var updater = minion.GetComponent<AttributePriorityUpdater>();
+                                if (updater != null)
+                                {
+                                    updater.ForceUpdatePriorities();
+                                }
+                            }
+                            HarmonyLib.Traverse.Create(__instance).Method("RefreshRows").GetValue();
+                        }
                     };
 
                     kButton.FindAndSetTooltip(static () => "Automatically updates priorities every 4 seconds based on attributes.");
@@ -68,8 +81,6 @@ namespace AttributeBasedPriority
                     forceUpdateBtn.FindAndSetTooltip(static () => "Force an immediate priority update based on current attributes.");
                     forceUpdateBtnGo.FindAndSetText("Update Priorities Now");
                 }
-
-                Mod.PrintToRoot(container);
             }
         }
     }
@@ -86,6 +97,7 @@ namespace AttributeBasedPriority
             }
             catch (System.Exception e)
             {
+                Mod.PrintToRoot(gameObject.transform);
                 throw new ModException(e);
             }
         }
@@ -99,6 +111,7 @@ namespace AttributeBasedPriority
             }
             catch (System.Exception e)
             {
+                Mod.PrintToRoot(kMonoBehaviour.transform);
                 throw new ModException(e);
             }
         }
@@ -107,7 +120,6 @@ namespace AttributeBasedPriority
         {
             try
             {
-                Mod.Log($"TryTraverse<{typeof(K).Name}>{instance.name} field<{typeof(T).Name}> {fieldName}");
                 Traverse<T> traverse = HarmonyLib.Traverse.Create(instance).Field<T>(fieldName);
                 if (traverse.IsNullOrDestroyed())
                 {
@@ -122,6 +134,7 @@ namespace AttributeBasedPriority
             }
             catch (System.Exception e)
             {
+                Mod.LogError($"TryTraverse<{typeof(K).Name}>{instance.name} field<{typeof(T).Name}> {fieldName}");
                 throw new ModException(e);
             }
         }

@@ -37,14 +37,33 @@ namespace AttributeBasedPriority
                 Debug.LogWarning($"[AttributeBasedPriority] {log}");
         }
 
+        public static void LogError(string log)
+        {
+            Debug.LogError(log);
+        }
+
         public static void LogError(System.Exception exception)
         {
             Debug.LogException(exception);
         }
 
-        private static void PrintHierarchy(UnityEngine.Transform t, string indent)
+        private static void PrintHierarchy(UnityEngine.Transform transform, string indent)
         {
-            var comps = t.GetComponents<UnityEngine.Component>();
+            Mod.Log($"{indent}{transform.name} [{GetComponentString(transform)}]");
+            foreach (UnityEngine.Transform child in transform)
+            {
+                PrintHierarchy(child, indent + "  ");
+            }
+        }
+
+        public static void PrintComponent(UnityEngine.Transform transform)
+        {
+            Mod.Log($"{transform.name} [{GetComponentString(transform)}]");
+        }
+
+        public static string GetComponentString(UnityEngine.Transform transform)
+        {
+            var comps = transform.GetComponents<UnityEngine.Component>();
             string compStr = "";
             foreach (var c in comps)
             {
@@ -54,11 +73,7 @@ namespace AttributeBasedPriority
                 }
             }
             if (compStr.Length > 0) compStr = compStr.Substring(0, compStr.Length - 2);
-            Mod.Log(indent + t.name + " [" + compStr + "]");
-            foreach (UnityEngine.Transform child in t)
-            {
-                PrintHierarchy(child, indent + "  ");
-            }
+            return compStr;
         }
 
         public static void PrintToRoot(UnityEngine.Transform transform)

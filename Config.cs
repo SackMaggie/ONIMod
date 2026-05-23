@@ -15,14 +15,6 @@ namespace AttributeBasedPriority
         [JsonProperty]
         public bool PrintLog { get; set; } = false;
 
-        [Option("Include Temporary Buffs", "If checked, temporary buffs (food, sickness) will affect chore priorities. If unchecked, only permanent skills and traits will be counted.", "General")]
-        [JsonProperty]
-        public bool IncludeTemporaryBuffs { get; set; } = false;
-
-        [Option("Custom/Modded Chores to Ignore", "Comma-separated list of extra chore IDs to ignore (if they don't have a checkbox below).", "General")]
-        [JsonProperty]
-        public string IgnoredChoreGroups { get; set; } = "";
-
         // --- Ignored Chores Category ---
         
         [Option("Ignore Combat", "Do not alter priorities for Combat", "Ignored Chores")]
@@ -87,8 +79,6 @@ namespace AttributeBasedPriority
 
         public Config()
         {
-            IncludeTemporaryBuffs = false;
-            IgnoredChoreGroups = "";
             IgnoreCombat = true;
             IgnoreLifeSupport = true;
         }
