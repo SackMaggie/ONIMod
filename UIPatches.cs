@@ -70,6 +70,31 @@ namespace AttributeBasedPriority
                 }
             }
         }
+
+        [HarmonyPatch(typeof(ScheduleScreen), "OnSpawn")]
+        public static class ScheduleScreen_OnSpawn_Patch
+        {
+            public static void Postfix(ScheduleScreen __instance)
+            {
+                if (__instance.TryTraverse("addScheduleButton", out KButton addScheduleButton))
+                {
+                    var container = addScheduleButton.transform.parent;
+                    const string distributeBtnName = "AttributePriority_DistributeButton";
+                    if (container.Find(distributeBtnName) == null)
+                    {
+                        var distributeBtnGo = Object.Instantiate(addScheduleButton.gameObject, container, false);
+                        distributeBtnGo.name = distributeBtnName;
+
+                        var kButton = distributeBtnGo.GetComponent<KButton>();
+                        kButton.ClearOnClick();
+                        kButton.onClick += ScheduleDistributor.DistributeAll;
+                        
+                        distributeBtnGo.FindAndSetText("Distribute Dups");
+                        kButton.FindAndSetTooltip(static () => "Automatically distribute duplicants across schedules based on priority stats.");
+                    }
+                }
+            }
+        }
     }
 
     public static class UIExtensions
