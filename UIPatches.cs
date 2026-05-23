@@ -9,8 +9,8 @@ namespace AttributeBasedPriority
     {
         //private static bool hierarchyPrinted = false;
 
-        [HarmonyPatch(typeof(JobsTableScreen), "RefreshRows")]
-        public static class JobsTableScreen_RefreshRows_Patch
+        [HarmonyPatch(typeof(JobsTableScreen), "OnActivate")]
+        public static class JobsTableScreen_OnActivate_Patch
         {
             public static void Postfix(JobsTableScreen __instance)
             {
@@ -33,19 +33,6 @@ namespace AttributeBasedPriority
                         Mod.LogWarning("AutoUpdate Checkbox (KButton) clicked!");
                         Mod.Settings.AutoUpdate = !Mod.Settings.AutoUpdate;
                         kButton.fgImage.gameObject.SetActive(Mod.Settings.AutoUpdate);
-
-                        if (Mod.Settings.AutoUpdate)
-                        {
-                            foreach (var minion in Components.LiveMinionIdentities.Items)
-                            {
-                                var updater = minion.GetComponent<AttributePriorityUpdater>();
-                                if (updater != null)
-                                {
-                                    updater.ForceUpdatePriorities();
-                                }
-                            }
-                            HarmonyLib.Traverse.Create(__instance).Method("RefreshRows").GetValue();
-                        }
                     };
 
                     kButton.FindAndSetTooltip(static () => "Automatically updates priorities every 4 seconds based on attributes.");
@@ -69,12 +56,13 @@ namespace AttributeBasedPriority
                             var updater = minion.GetComponent<AttributePriorityUpdater>();
                             if (updater != null)
                             {
-                                updater.ForceUpdatePriorities();
+                                if (updater.UpdatePriorities())
+                                {
+                                    MinionResume minionResume = minion.GetComponent<MinionResume>();
+                                    __instance.Refresh(minionResume);
+                                }
                             }
                         }
-
-                        // Force the UI grid to refresh so changes are visible instantly
-                        HarmonyLib.Traverse.Create(__instance).Method("RefreshRows").GetValue();
                     };
 
                     forceUpdateBtn.FindAndSetTooltip(static () => "Force an immediate priority update based on current attributes.");

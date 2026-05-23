@@ -1,14 +1,14 @@
-using UnityEngine;
 using Klei.AI;
-using System.Linq;
 
 namespace AttributeBasedPriority
 {
     public class AttributePriorityUpdater : KMonoBehaviour, ISim4000ms
     {
-        private ChoreConsumer choreConsumer;
-        private MinionModifiers modifiers;
-        private Traits traits;
+        public ChoreConsumer choreConsumer;
+        public MinionModifiers modifiers;
+        public Traits traits;
+        public MinionResume minionResume;
+        public MinionIdentity minion;
 
         protected override void OnSpawn()
         {
@@ -16,6 +16,8 @@ namespace AttributeBasedPriority
             choreConsumer = GetComponent<ChoreConsumer>();
             modifiers = GetComponent<MinionModifiers>();
             traits = GetComponent<Traits>();
+            minionResume = GetComponent<MinionResume>();
+            minion = GetComponent<MinionIdentity>();
             Mod.PrintComponent(transform);
         }
 
@@ -23,23 +25,31 @@ namespace AttributeBasedPriority
         {
             if (Mod.Settings != null && Mod.Settings.AutoUpdate)
             {
-                UpdatePriorities();
+                UpdatePriorities(choreConsumer, modifiers, minion, traits);
             }
         }
 
-        public void ForceUpdatePriorities()
+        public bool UpdatePriorities()
         {
-            UpdatePriorities();
+            return UpdatePriorities(choreConsumer, modifiers, minion, traits);
         }
 
-        private void UpdatePriorities()
+        public static bool UpdatePriorities(MinionIdentity minion)
         {
-            if (choreConsumer == null || modifiers == null) return;
-            if (Db.Get() == null || Db.Get().ChoreGroups == null) return;
+            var choreConsumer = minion.GetComponent<ChoreConsumer>();
+            var modifiers = minion.GetComponent<MinionModifiers>();
+            var traits = minion.GetComponent<Traits>();
+            return UpdatePriorities(choreConsumer, modifiers, minion, traits);
+        }
 
-            MinionIdentity minion = GetComponent<MinionIdentity>();
-            if (minion == null) return;
+        public static bool UpdatePriorities(ChoreConsumer choreConsumer, MinionModifiers modifiers, MinionIdentity minion, Traits traits)
+        {
+            if (choreConsumer == null || modifiers == null) return false;
+            if (Db.Get() == null || Db.Get().ChoreGroups == null) return false;
 
+            if (minion == null) return false;
+
+            bool isChanged = false;
             foreach (ChoreGroup group in Db.Get().ChoreGroups.resources)
             {
                 if (choreConsumer.IsChoreGroupDisabled(group))
@@ -55,13 +65,15 @@ namespace AttributeBasedPriority
                     continue;
 
                 int newPriority = CalculatePriorityForGroup(group, minion, traits, modifiers);
-                
+
                 if (newPriority != -1 && prevPriority != newPriority)
                 {
+                    isChanged = true;
                     Mod.Log($"{minion.GetProperName()} Set {group.Id} from {prevPriority} to {newPriority}");
                     choreConsumer.SetPersonalPriority(group, newPriority);
                 }
             }
+            return isChanged;
         }
 
         public static int CalculatePriorityForGroup(ChoreGroup group, MinionIdentity minion, Traits traits, MinionModifiers modifiers)
