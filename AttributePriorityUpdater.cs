@@ -47,6 +47,9 @@ namespace AttributeBasedPriority
                 if (IsModSettingIgnore(group))
                     continue;
                 int prevPriority = choreConsumer.GetPersonalPriority(group);
+                if (prevPriority == ChoreConsumer.PRIORITY_DISABLED)
+                    continue;
+
                 int newPriority = CalculatePriorityForGroup(group, minion, traits, modifiers);
                 
                 if (newPriority != -1 && prevPriority != newPriority)
@@ -69,16 +72,15 @@ namespace AttributeBasedPriority
 
             // Map the stat to the efficiency level
             int efficiency = DetermineEfficiency(statValue);
-            int newPriority = ChoreConsumer.DEFAULT_PERSONAL_CHORE_PRIORITY;
+            int newPriority;
 
             if (efficiency == ChoreConsumer.DEFAULT_PERSONAL_CHORE_PRIORITY)
             {
                 // For Normal efficiency, read the "New Duplicants" default value
-                if (Immigration.Instance != null)
-                {
-                    var priorityManager = (IPersonalPriorityManager)Immigration.Instance;
-                    newPriority = priorityManager.GetPersonalPriority(group);
-                }
+                var priorityManager = (IPersonalPriorityManager)Immigration.Instance;
+                var defaultPriority = priorityManager.GetPersonalPriority(group);
+
+                newPriority = defaultPriority;
             }
             else
             {

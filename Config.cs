@@ -19,11 +19,11 @@ namespace AttributeBasedPriority
         
         [Option("Ignore Combat", "Do not alter priorities for Combat", "Ignored Chores")]
         [JsonProperty]
-        public bool IgnoreCombat { get; set; } = true;
+        public bool IgnoreCombat { get; set; } = false;
 
         [Option("Ignore Life Support", "Do not alter priorities for Life Support", "Ignored Chores")]
         [JsonProperty]
-        public bool IgnoreLifeSupport { get; set; } = true;
+        public bool IgnoreLifeSupport { get; set; } = false;
 
         [Option("Ignore Doctoring", "Do not alter priorities for MedicalAid", "Ignored Chores")]
         [JsonProperty]
@@ -35,7 +35,7 @@ namespace AttributeBasedPriority
 
         [Option("Ignore Decorating", "Do not alter priorities for Art", "Ignored Chores")]
         [JsonProperty]
-        public bool IgnoreArt { get; set; } = false;
+        public bool IgnoreArt { get; set; } = true;
 
         [Option("Ignore Operating", "Do not alter priorities for MachineOperate", "Ignored Chores")]
         [JsonProperty]
@@ -59,7 +59,7 @@ namespace AttributeBasedPriority
 
         [Option("Ignore Researching", "Do not alter priorities for Research", "Ignored Chores")]
         [JsonProperty]
-        public bool IgnoreResearch { get; set; } = false;
+        public bool IgnoreResearch { get; set; } = true;
 
         [Option("Ignore Cooking", "Do not alter priorities for Cook", "Ignored Chores")]
         [JsonProperty]
@@ -79,8 +79,8 @@ namespace AttributeBasedPriority
 
         public Config()
         {
-            IgnoreCombat = true;
-            IgnoreLifeSupport = true;
+            IgnoreArt = true;
+            IgnoreResearch = true;
         }
     }
 }
