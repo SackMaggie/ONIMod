@@ -4,7 +4,7 @@ using PeterHan.PLib.Options;
 namespace AttributeBasedPriority
 {
     [JsonObject(MemberSerialization.OptIn)]
-    [ModInfo("https://github.com/your-name/AttributeBasedPriority")]
+    [ModInfo("https://github.com/SackMaggie/ONIMod")]
     public class Config
     {
         [Option("Auto-Update Priorities", "If enabled, priorities will be recalculated automatically every 4 seconds based on current attributes.")]

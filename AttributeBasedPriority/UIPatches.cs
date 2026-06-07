@@ -142,10 +142,7 @@ namespace AttributeBasedPriority
                 foreach (var item in kScrollRects)
                 {
                     item.enabled = item.horizontal || item.vertical;
-                    Mod.Log($"KScrollRect {item.enabled}");
-                    Mod.PrintToRoot(item.transform, false);
                 }
-                Mod.PrintToRoot(__instance.transform);
             }
         }
 
